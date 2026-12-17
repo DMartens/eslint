@@ -1529,7 +1529,7 @@ describe("RuleTester", () => {
 					invalid: [{ code: "eval('foo')", errors: [{}] }],
 				},
 			);
-		}, /fatal parsing error/iu);
+		}, /fatal parsing error occurred: Invalid number at \[1:1\]/u);
 	});
 
 	it("should throw an error if there's a parsing error in an invalid test", () => {
@@ -1547,7 +1547,7 @@ describe("RuleTester", () => {
 					],
 				},
 			);
-		}, /fatal parsing error/iu);
+		}, /fatal parsing error occurred: .+ at \[1:1\]/u);
 	});
 
 	it("should throw an error if there's a parsing error in an invalid test and errors is just a number", () => {
@@ -1560,7 +1560,7 @@ describe("RuleTester", () => {
 					invalid: [{ code: "1eval('foo')", errors: 1 }],
 				},
 			);
-		}, /fatal parsing error/iu);
+		}, /fatal parsing error occurred: .+ at \[1:1\]/u);
 	});
 
 	// https://github.com/eslint/eslint/issues/4779
@@ -1580,7 +1580,20 @@ describe("RuleTester", () => {
 					],
 				},
 			);
-		}, /fatal parsing error/iu);
+		}, /fatal parsing error occurred: .+ at \[1:11\]/u);
+	});
+
+	it("should not modify the message of inline directive messages", () => {
+		assert.throws(() => {
+			ruleTester.run(
+				"no-eval",
+				require("../../fixtures/testers/rule-tester/no-eval"),
+				{
+					valid: ["/* global foo: bar */"],
+					invalid: [],
+				},
+			);
+		}, /^A fatal parsing error occurred: 'bar'/u);
 	});
 
 	it("should throw an error if an error object has no properties", () => {
@@ -3629,7 +3642,7 @@ describe("RuleTester", () => {
 						],
 					},
 				);
-			}, /A fatal parsing error occurred in suggestion fix\.\nError: .+\nSuggestion output:\n.+/u);
+			}, /A fatal parsing error occurred in suggestion fix\.\nError: .+ at \[1:5\]\nSuggestion output:\n.+/u);
 		});
 
 		it("should throw if the suggestion description doesn't match", () => {
@@ -4486,7 +4499,7 @@ describe("RuleTester", () => {
 					invalid: [],
 				},
 			);
-		}, /A fatal parsing error occurred in autofix.\nError: .+\nAutofix output:\n.+/u);
+		}, /A fatal parsing error occurred in autofix.\nError: .+ at \[1:5\]\nAutofix output:\n.+/u);
 	});
 
 	it("should throw an error with expected message without a test runner", done => {

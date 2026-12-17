@@ -1265,6 +1265,38 @@ describe("RuleTester", () => {
 		}, /Expected no autofixes to be suggested/u);
 	});
 
+	it("should throw an error when the expected output is different from code and the rule is not fixable", () => {
+		assert.throws(() => {
+			ruleTester.run(
+				"no-eval",
+				require("../../fixtures/testers/rule-tester/no-eval"),
+				{
+					valid: [],
+					invalid: [{ code: "eval()", output: "", errors: 1 }],
+				},
+			);
+		}, /Expected autofixes to be suggested/u);
+	});
+
+	it("should throw an error when the expected output is different from code and the case is not fixable", () => {
+		assert.throws(() => {
+			ruleTester.run(
+				"not-fixable-case",
+				require("../../fixtures/testers/rule-tester/not-fixable-case"),
+				{
+					valid: [],
+					invalid: [
+						{
+							code: "var foo = bar, baz = qux",
+							output: "foo = bar, baz = qux",
+							errors: 1,
+						},
+					],
+				},
+			);
+		}, /Expected autofixes to be suggested/u);
+	});
+
 	it("should throw an error when the expected output is not null and the output does not differ from the code", () => {
 		assert.throws(() => {
 			ruleTester.run(
